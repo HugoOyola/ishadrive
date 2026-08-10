@@ -37,6 +37,3 @@ build/
 
 default.nix
 Dockerfile.dev
-
-# cache de paquetes, no va al repositorio
-frontend/.pnpm-store/

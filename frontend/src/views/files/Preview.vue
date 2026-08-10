@@ -311,7 +311,7 @@ const previewUrl = computed(() => {
   return api.getDownloadURL(fileStore.req, true);
 });
 
-// ishadrive: los .ai son PDF por dentro, se abren con el mismo visor
+// ishadrive-files: los .ai son PDF por dentro, se abren con el mismo visor
 const isPdf = computed(() => {
   const ext = fileStore.req?.extension.toLowerCase();
   return ext === ".pdf" || ext === ".ai";
@@ -499,7 +499,7 @@ const toggleNavigation = throttle(function () {
 }, 500);
 
 const close = () => {
-  // ishadrive: si se llego desde Recientes o Destacados, se vuelve alli.
+  // ishadrive-files: si se llego desde Recientes o Destacados, se vuelve alli.
   // Caer en la carpeta del archivo rompe el hilo de lo que estabas haciendo.
   const desde = route.query.desde;
   if (desde === "recientes") return router.push({ path: "/recientes" });

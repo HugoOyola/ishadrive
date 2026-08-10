@@ -1,5 +1,5 @@
 <!--
-  ishadrive: edicion de documentos y hojas de calculo con OnlyOffice.
+  ishadrive-files: edicion de documentos y hojas de calculo con OnlyOffice.
 
   Al abrir un archivo de Office, pedimos al servidor la configuracion de la
   sesion de edicion, cargamos el editor y lo montamos aqui. A partir de ahi el
@@ -11,7 +11,7 @@
     <header-bar>
       <action icon="close" :label="t('buttons.close')" @action="cerrar" />
       <title>{{ nombre }}</title>
-      <!-- ishadrive: guardar a peticion. OnlyOffice guarda solo unos
+      <!-- ishadrive-files: guardar a peticion. OnlyOffice guarda solo unos
            segundos despues del ultimo cambio, pero la gente espera el boton. -->
       <action
         v-if="clave && authStore.user?.perm.modify"
@@ -203,7 +203,7 @@ async function abrir() {
 }
 
 function cerrar() {
-  // ishadrive: si se llego desde Recientes o Destacados, se vuelve alli.
+  // ishadrive-files: si se llego desde Recientes o Destacados, se vuelve alli.
   // Caer en la carpeta del archivo rompe el hilo de lo que estabas haciendo.
   const desde = route.query.desde;
   if (desde === "recientes") return router.push({ path: "/recientes" });

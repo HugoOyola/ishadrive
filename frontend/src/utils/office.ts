@@ -1,4 +1,4 @@
-// ishadrive: que archivos se abren con el editor de OnlyOffice.
+// ishadrive-files: que archivos se abren con el editor de OnlyOffice.
 //
 // Esta lista debe coincidir con la del backend, en http/office.go. Se duplica
 // a proposito: el frontend necesita decidir a que vista ir antes de preguntarle

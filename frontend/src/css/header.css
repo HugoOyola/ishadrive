@@ -279,7 +279,7 @@ html[dir="rtl"] #search .boxes h3 {
 }
 
 
-/* ishadrive: el buscador como en Drive.
+/* ishadrive-files: el buscador como en Drive.
 
    El original convierte la busqueda en una pantalla completa que tapa todo lo
    demas. Drive no hace eso: deja un panel colgando de la barra, y detras se
@@ -291,7 +291,7 @@ html[dir="rtl"] #search .boxes h3 {
   top: auto;
   right: auto;
   width: 100%;
-  max-width: 34em;
+  max-width: 40em;
   height: 100%;
   z-index: 9999;
 }
@@ -301,7 +301,7 @@ html[dir="rtl"] #search .boxes h3 {
   border-bottom: none;
   box-shadow: none;
   background: var(--surfaceSecondary);
-  border-radius: 1.5em;
+  border-radius: 999px;
 }
 
 #search.active > div {
@@ -317,8 +317,8 @@ html[dir="rtl"] #search .boxes h3 {
   max-height: 70vh;
   padding: 0;
   background: var(--surfacePrimary);
-  border-radius: 0.5em;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px -14px rgba(40, 20, 90, 0.4);
   overflow-y: auto;
 }
 

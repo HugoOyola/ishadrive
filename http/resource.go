@@ -38,7 +38,7 @@ var resourceGetHandler = withUser(func(w http.ResponseWriter, r *http.Request, d
 
 	encoding := r.Header.Get("X-Encoding")
 	if file.IsDir {
-		// ishadrive: la papelera no se muestra entre las carpetas del
+		// ishadrive-files: la papelera no se muestra entre las carpetas del
 		// usuario. Tiene su propia pantalla, y verla aqui invita a borrarla.
 		ocultarPapelera(file)
 		file.Sorting = d.user.Sorting
@@ -90,7 +90,7 @@ var resourceGetHandler = withUser(func(w http.ResponseWriter, r *http.Request, d
 
 func resourceDeleteHandler(fileCache FileCache) handleFunc {
 	return withUser(func(_ http.ResponseWriter, r *http.Request, d *data) (int, error) {
-		// ishadrive: se pone al dia el indice del buscador con lo que
+		// ishadrive-files: se pone al dia el indice del buscador con lo que
 		// acaba de cambiar. Rehacerlo entero costaria 3.5 s.
 		defer refrescarEnIndice(d.user.Scope, d.user.Fs, r.URL.Path)
 
@@ -125,10 +125,11 @@ func resourceDeleteHandler(fileCache FileCache) handleFunc {
 			return errToStatus(err), err
 		}
 
-		// ishadrive: en vez de eliminar, se aparta en la papelera y se
+		// ishadrive-files: en vez de eliminar, se aparta en la papelera y se
 		// puede recuperar durante 30 dias. Con ?permanente=true se borra de
 		// verdad, que es lo que hace la propia papelera al vaciarse.
-		permanente := r.URL.Query().Get("permanente") == "true" ||
+		permanente := !papeleraActiva() ||
+			r.URL.Query().Get("permanente") == "true" ||
 			strings.HasPrefix(r.URL.Path, carpetaPapelera)
 
 		err = d.RunHook(func() error {
@@ -148,7 +149,7 @@ func resourceDeleteHandler(fileCache FileCache) handleFunc {
 
 func resourcePostHandler(fileCache FileCache) handleFunc {
 	return withUser(func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
-		// ishadrive: se pone al dia el indice del buscador con lo que
+		// ishadrive-files: se pone al dia el indice del buscador con lo que
 		// acaba de cambiar. Rehacerlo entero costaria 3.5 s.
 		defer refrescarEnIndice(d.user.Scope, d.user.Fs, r.URL.Path)
 
@@ -208,7 +209,7 @@ func resourcePostHandler(fileCache FileCache) handleFunc {
 }
 
 var resourcePutHandler = withUser(func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
-	// ishadrive: se pone al dia el indice del buscador con lo que
+	// ishadrive-files: se pone al dia el indice del buscador con lo que
 	// acaba de cambiar. Rehacerlo entero costaria 3.5 s.
 	defer refrescarEnIndice(d.user.Scope, d.user.Fs, r.URL.Path)
 
@@ -245,7 +246,7 @@ var resourcePutHandler = withUser(func(w http.ResponseWriter, r *http.Request, d
 
 func resourcePatchHandler(fileCache FileCache) handleFunc {
 	return withUser(func(_ http.ResponseWriter, r *http.Request, d *data) (int, error) {
-		// ishadrive: se pone al dia el indice del buscador con lo que
+		// ishadrive-files: se pone al dia el indice del buscador con lo que
 		// acaba de cambiar. Rehacerlo entero costaria 3.5 s.
 		defer refrescarEnIndice(d.user.Scope, d.user.Fs, r.URL.Path,
 			r.URL.Query().Get("destination"))
@@ -373,7 +374,7 @@ func addVersionSuffix(source string, afs afero.Fs) string {
 }
 
 func writeFile(afs afero.Fs, dst string, in io.Reader, fileMode, dirMode fs.FileMode) (os.FileInfo, error) {
-	// ishadrive: si ya habia algo en el destino, se aparta una copia
+	// ishadrive-files: si ya habia algo en el destino, se aparta una copia
 	// antes de pisarlo. Ver versiones.go. Se ignora el error a proposito:
 	// no poder archivar el historial no puede impedir que alguien guarde.
 	_ = guardarVersion(afs, dst)

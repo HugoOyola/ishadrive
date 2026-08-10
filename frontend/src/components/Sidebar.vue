@@ -2,9 +2,9 @@
   <div v-show="active" @click="closeHovers" class="overlay"></div>
   <nav :class="{ active }">
     <template v-if="isLoggedIn">
-      <!-- ishadrive: el acceso a los ajustes de usuario se movio
+      <!-- ishadrive-files: el acceso a los ajustes de usuario se movio
            a la barra superior, junto al selector de vista -->
-      <!-- ishadrive: barra reorganizada al estilo de Drive.
+      <!-- ishadrive-files: barra reorganizada al estilo de Drive.
            Primero crear, luego navegar, y al final la sesion. -->
       <div v-if="user.perm.create" class="isha-grupo">
         <button
@@ -60,6 +60,7 @@
         </button>
 
         <button
+          v-if="papelera"
           class="action"
           @click="aPapelera"
           aria-label="Papelera"
@@ -152,6 +153,7 @@ import {
   noAuth,
   logoutPage,
   loginPage,
+  papelera,
 } from "@/utils/constants";
 import { files as api } from "@/api";
 import ProgressBar from "@/components/ProgressBar.vue";
@@ -163,7 +165,7 @@ export default {
   name: "sidebar",
   setup() {
     const usage = reactive(USAGE_DEFAULT);
-    return { usage, usageAbortController: new AbortController() };
+    return { usage, usageAbortController: new AbortController(), papelera };
   },
   components: {
     ProgressBar,

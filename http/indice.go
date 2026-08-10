@@ -1,4 +1,4 @@
-// Buscador con indice para ishadrive.
+// Buscador con indice para ishadrive-files.
 //
 // El buscador del proyecto original recorre el disco entero en cada consulta.
 // Medido contra la biblioteca real -158,311 archivos- eso son 3.2 segundos con
@@ -211,7 +211,7 @@ func (i *indiceScope) reconstruir(fs afero.Fs) {
 		nombre := info.Name()
 
 		if info.IsDir() {
-			// Lo interno de ishadrive no se busca.
+			// Lo interno de ishadrive-files no se busca.
 			if ruta != "/" && strings.HasPrefix(nombre, ".") {
 				return filepath.SkipDir
 			}

@@ -1,4 +1,4 @@
-// Papelera para ishadrive.
+// Papelera para ishadrive-files.
 //
 // El proyecto original borra de forma definitiva. Como el equipo viene de
 // Nextcloud, donde equivocarse tenia arreglo, aqui lo que se borra se mueve a
@@ -85,6 +85,17 @@ func copiarArbol(fs afero.Fs, origen, destino string) error {
 		}
 	}
 	return nil
+}
+
+// papeleraActiva dice si el borrado debe pasar por la papelera.
+//
+// Se puede apagar por instancia con FILEBROWSER_PAPELERA=off. Hace falta
+// cuando el alcance de un usuario abarca varios discos: la papelera vive en
+// la raiz de ese alcance, y borrar algo de otro disco obligaria a copiarlo
+// alli primero. En la biblioteca de peliculas eso significaria copiar decenas
+// de gigas al disco del sistema cada vez que alguien borra una serie.
+func papeleraActiva() bool {
+	return !strings.EqualFold(os.Getenv("FILEBROWSER_PAPELERA"), "off")
 }
 
 // moverAPapelera aparta el archivo en vez de eliminarlo.
@@ -209,7 +220,7 @@ var papeleraGetHandler = withUser(func(w http.ResponseWriter, r *http.Request, d
 // --- restaurar ---------------------------------------------------------------
 
 var papeleraRestaurarHandler = withUser(func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
-	// ishadrive: restaurar puede devolver una carpeta entera; el
+	// ishadrive-files: restaurar puede devolver una carpeta entera; el
 	// indice del buscador se rehace solo, en segundo plano.
 	defer caducarIndice(d.user.Scope)
 

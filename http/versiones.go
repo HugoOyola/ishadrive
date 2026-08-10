@@ -1,4 +1,4 @@
-// Historial de versiones para ishadrive.
+// Historial de versiones para ishadrive-files.
 //
 // La papelera cubre el borrado. Esto cubre lo otro, que en un taller de diseno
 // pasa mas a menudo: abrir un archivo, modificarlo para otro cliente y guardar
@@ -72,7 +72,7 @@ func carpetaDeVersiones(ruta string) string {
 	return path.Join(carpetaVersiones, hex.EncodeToString(suma[:]))
 }
 
-// esRutaInterna dice si la ruta pertenece a la maquinaria de ishadrive.
+// esRutaInterna dice si la ruta pertenece a la maquinaria de ishadrive-files.
 // Nada de lo que hay ahi dentro se versiona: serian copias de copias.
 func esRutaInterna(ruta string) bool {
 	return strings.HasPrefix(ruta, carpetaVersiones) ||

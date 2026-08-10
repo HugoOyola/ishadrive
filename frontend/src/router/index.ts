@@ -3,7 +3,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import Login from "@/views/Login.vue";
 import Layout from "@/views/Layout.vue";
 import Files from "@/views/Files.vue";
-// ishadrive: papelera
+// ishadrive-files: papelera
 import Papelera from "@/views/Papelera.vue";
 import ListaArchivos from "@/views/ListaArchivos.vue";
 import Share from "@/views/Share.vue";
@@ -21,7 +21,7 @@ import { recaptcha, loginPage } from "@/utils/constants";
 import { login, validateLogin } from "@/utils/auth";
 
 const titles = {
-  // ishadrive: sin una entrada aqui, beforeResolve lanza una excepcion
+  // ishadrive-files: sin una entrada aqui, beforeResolve lanza una excepcion
   // al traducir un titulo indefinido y la navegacion se aborta en silencio.
   Papelera: "buttons.delete",
   Recientes: "files.lastModified",

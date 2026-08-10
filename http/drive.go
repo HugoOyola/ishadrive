@@ -1,4 +1,4 @@
-// Recientes y favoritos para ishadrive.
+// Recientes y favoritos para ishadrive-files.
 //
 // Dos vistas que la gente da por sentadas viniendo de Drive y que el proyecto
 // original no trae: lo ultimo que se movio, y lo que uno marca para tenerlo a

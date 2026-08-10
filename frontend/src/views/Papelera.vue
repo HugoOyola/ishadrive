@@ -1,5 +1,5 @@
 <!--
-  ishadrive: papelera.
+  ishadrive-files: papelera.
 
   Lo que se borra se aparta 30 dias en lugar de eliminarse. Aqui se ve, se
   recupera o se tira definitivamente.

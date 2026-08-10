@@ -1,4 +1,4 @@
-# ishadrive
+# ishadrive-files
 # FileBrowser v2.63.23 con vista previa de archivos .ai (Adobe Illustrator).
 # Basado en el Dockerfile oficial del proyecto; la etapa final es identica,
 # solo cambia que el binario se compila aqui en vez de traerse ya hecho.

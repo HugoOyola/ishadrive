@@ -4,7 +4,7 @@
 
     <div id="nav">
       <div class="wrapper">
-        <!-- ishadrive: volver a los archivos -->
+        <!-- ishadrive-files: volver a los archivos -->
         <button
           class="action ishadrive-volver"
           @click="router.push({ path: '/files/' })"
@@ -82,7 +82,7 @@ import { useLayoutStore } from "@/stores/layout";
 import HeaderBar from "@/components/header/HeaderBar.vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-// ishadrive: para la flecha de regreso de las pestanas
+// ishadrive-files: para la flecha de regreso de las pestanas
 import { useRouter } from "vue-router";
 
 const { t } = useI18n();

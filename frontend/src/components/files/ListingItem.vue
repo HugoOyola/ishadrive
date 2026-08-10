@@ -106,7 +106,7 @@ const canDrop = computed(() => {
   return true;
 });
 
-// ishadrive: los .ai y los PDF tambien tienen miniatura real, no icono.
+// ishadrive-files: los .ai y los PDF tambien tienen miniatura real, no icono.
 // El servidor la dibuja con poppler (ver http/preview_pdf.go).
 const tieneMiniatura = computed(
   () => props.type === "image" || props.type === "pdf"

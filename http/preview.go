@@ -65,7 +65,7 @@ func previewHandler(imgSvc ImgService, fileCache FileCache, enableThumbnails, re
 		switch file.Type {
 		case "image":
 			return handleImagePreview(w, r, imgSvc, fileCache, file, previewSize, enableThumbnails, resizePreview)
-		// ishadrive: los .ai se clasifican como pdf, asi que esta rama
+		// ishadrive-files: los .ai se clasifican como pdf, asi que esta rama
 		// hace visible todo el catalogo de vectores de la empresa.
 		case "pdf":
 			return handlePdfPreview(w, r, imgSvc, fileCache, file, previewSize, enableThumbnails, resizePreview)

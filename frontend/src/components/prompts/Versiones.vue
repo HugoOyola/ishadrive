@@ -1,5 +1,5 @@
 <!--
-  ishadrive: historial de versiones de un archivo.
+  ishadrive-files: historial de versiones de un archivo.
 
   Cada vez que alguien guarda encima de un archivo, el contenido anterior se
   aparta. Aqui se ve esa lista, se descarga cualquier punto anterior y se

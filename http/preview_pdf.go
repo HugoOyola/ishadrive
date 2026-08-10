@@ -1,4 +1,4 @@
-// Miniaturas de PDF y de archivos .ai para ishadrive.
+// Miniaturas de PDF y de archivos .ai para ishadrive-files.
 //
 // La empresa tiene 5,707 archivos de Illustrator y en la cuadricula todos se
 // veian igual: un icono generico. Para encontrar un vector habia que abrirlos

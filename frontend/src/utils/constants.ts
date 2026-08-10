@@ -20,8 +20,11 @@ const tusSettings = window.FileBrowser.TusSettings;
 const origin = window.location.origin;
 const tusEndpoint = `/api/tus`;
 const hideLoginButton = window.FileBrowser.HideLoginButton;
+// ishadrive-files: la papelera se puede apagar por instancia
+const papelera: boolean = window.FileBrowser.Papelera !== false;
 
 export {
+  papelera,
   name,
   disableExternal,
   disableUsedPercentage,

@@ -53,7 +53,7 @@ const components = new Map<string, any>([
   ["discardEditorChanges", DiscardEditorChanges],
   ["resolve-conflict", ResolveConflict],
   ["current-password", CurrentPassword],
-  // ishadrive: historial de versiones
+  // ishadrive-files: historial de versiones
   ["versiones", Versiones],
 ]);
 

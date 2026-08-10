@@ -1,4 +1,4 @@
-// Integracion con OnlyOffice para ishadrive.
+// Integracion con OnlyOffice para ishadrive-files.
 //
 // Permite editar documentos y hojas de calculo desde el navegador, sin
 // descargarlos. El servidor de documentos (OnlyOffice Document Server) corre
@@ -34,6 +34,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -372,16 +373,43 @@ func comprobarFirmaDelAviso(r *http.Request, cuerpo []byte, aviso *avisoOffice) 
 	return nil
 }
 
+// reescribirServidor cambia el servidor de una direccion por el interno,
+// conservando ruta y parametros.
+//
+// Al guardar, el editor nos pasa una direccion construida con el nombre por el
+// que a el lo alcanzaron: puede ser localhost, la IP de la red local o el
+// nombre publico, y cambia segun como se abriera la sesion. Antes se sustituia
+// texto buscando el valor de ONLYOFFICE_URL; cuando no coincidia -bastaba con
+// que la sesion fuera anterior a un cambio de configuracion- no se traducia
+// nada, se intentaba descargar del propio contenedor y el guardado se perdia.
+//
+// Reescribir el servidor entero es indiferente a como nos hablen.
+func reescribirServidor(direccion string) string {
+	interno := os.Getenv("FILEBROWSER_ONLYOFFICE_INTERNAL")
+	if interno == "" {
+		return direccion
+	}
+
+	destino, err := url.Parse(strings.TrimRight(interno, "/"))
+	if err != nil || destino.Host == "" {
+		return direccion
+	}
+
+	original, err := url.Parse(direccion)
+	if err != nil || original.Host == "" {
+		return direccion
+	}
+
+	original.Scheme = destino.Scheme
+	original.Host = destino.Host
+	return original.String()
+}
+
 // guardarDesdeOffice baja el archivo ya editado y reemplaza el original.
 // Escribe primero en un temporal y luego renombra, para que un corte a media
 // descarga no deje el documento a medias.
 func guardarDesdeOffice(fs afero.Fs, ruta, origen string, modo os.FileMode) error {
-	if interno := os.Getenv("FILEBROWSER_ONLYOFFICE_INTERNAL"); interno != "" {
-		if publico := os.Getenv("FILEBROWSER_ONLYOFFICE_URL"); publico != "" {
-			origen = strings.Replace(origen,
-				strings.TrimRight(publico, "/"), strings.TrimRight(interno, "/"), 1)
-		}
-	}
+	origen = reescribirServidor(origen)
 
 	cliente := &http.Client{Timeout: 5 * time.Minute}
 	resp, err := cliente.Get(origen)
@@ -410,7 +438,7 @@ func guardarDesdeOffice(fs afero.Fs, ruta, origen string, modo os.FileMode) erro
 		return err
 	}
 
-	// ishadrive: el documento tal y como estaba se archiva justo
+	// ishadrive-files: el documento tal y como estaba se archiva justo
 	// antes de que el editado ocupe su sitio.
 	_ = guardarVersion(fs, ruta)
 

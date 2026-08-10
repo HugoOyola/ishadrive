@@ -43,8 +43,22 @@ export async function validateLogin() {
       await renew(<string>localStorage.getItem("jwt"));
     }
   } catch (error) {
-    console.warn("Invalid JWT token in storage");
-    throw error;
+    // ishadrive-files: si el servidor rechaza el pase guardado, se tira aqui
+    // mismo.
+    //
+    // Antes se relanzaba el error y la aplicacion no llegaba a arrancar: la
+    // pantalla se quedaba a medias, sin siquiera el formulario de entrada,
+    // asi que la persona no tenia manera de volver a identificarse salvo
+    // borrando los datos del sitio a mano. Un pase caducado debe llevarte a
+    // la pantalla de entrada, no dejarte fuera.
+    //
+    // No se usa logout() porque intenta navegar y el enrutador todavia no
+    // esta montado en este punto del arranque. Con limpiar basta: el guardia
+    // de rutas manda a /login al ver que no hay sesion.
+    console.warn("El pase guardado ya no vale; se descarta");
+    document.cookie = "auth=; Max-Age=0; Path=/; SameSite=Strict;";
+    localStorage.setItem("jwt", "");
+    useAuthStore().clearUser();
   }
 }
 

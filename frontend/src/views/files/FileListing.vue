@@ -38,7 +38,7 @@
             :label="t('buttons.moveFile')"
             show="move"
           />
-          <!-- ishadrive: destacar, como en Drive. Va debajo de Mover. -->
+          <!-- ishadrive-files: destacar, como en Drive. Va debajo de Mover. -->
           <action
             v-if="fileStore.selectedCount === 1"
             :icon="seleccionDestacada ? 'star' : 'star_border'"
@@ -60,7 +60,7 @@
           :label="t('buttons.shell')"
           @action="layoutStore.toggleShell"
         />
-        <!-- ishadrive: ajustes globales y de perfil, movidos desde
+        <!-- ishadrive-files: ajustes globales y de perfil, movidos desde
              la barra lateral a la barra superior -->
         <action
           v-if="authStore.user?.perm.admin"
@@ -308,14 +308,14 @@
             :label="t('buttons.moveFile')"
             show="move"
           />
-          <!-- ishadrive: destacar, como en Drive -->
+          <!-- ishadrive-files: destacar, como en Drive -->
           <action
             v-if="fileStore.selectedCount === 1"
             :icon="seleccionDestacada ? 'star' : 'star_border'"
             :label="seleccionDestacada ? 'Quitar de destacados' : 'Destacar'"
             @action="alternarFavorito"
           />
-          <!-- ishadrive: historial de versiones. Las carpetas no tienen -->
+          <!-- ishadrive-files: historial de versiones. Las carpetas no tienen -->
           <action
             v-if="
               fileStore.selectedCount === 1 &&
@@ -422,7 +422,7 @@ const $showError = inject<IToastError>("$showError")!;
 const clipboardStore = useClipboardStore();
 const authStore = useAuthStore();
 
-// ishadrive: rutas destacadas del usuario, para saber que icono poner.
+// ishadrive-files: rutas destacadas del usuario, para saber que icono poner.
 const favoritos = ref<Set<string>>(new Set());
 
 const rutaSeleccionada = computed(() => {
@@ -494,7 +494,7 @@ const layoutStore = useLayoutStore();
 const { req } = storeToRefs(fileStore);
 
 const route = useRoute();
-// ishadrive: para el boton de ajustes de usuario de la barra superior
+// ishadrive-files: para el boton de ajustes de usuario de la barra superior
 const router = useRouter();
 onBeforeRouteUpdate(() => {
   hideContextMenu();

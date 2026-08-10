@@ -48,7 +48,7 @@ import { name } from "../utils/constants";
 
 const Editor = defineAsyncComponent(() => import("@/views/files/Editor.vue"));
 const Preview = defineAsyncComponent(() => import("@/views/files/Preview.vue"));
-// ishadrive: editor de documentos y hojas de calculo
+// ishadrive-files: editor de documentos y hojas de calculo
 const OfficeEditor = defineAsyncComponent(
   () => import("@/views/files/OfficeEditor.vue")
 );
@@ -75,7 +75,7 @@ const currentView = computed(() => {
   if (fileStore.req.isDir) {
     return FileListing;
   } else if (esArchivoDeOffice(fileStore.req.extension)) {
-    // ishadrive: doble clic sobre un documento lo abre para editar
+    // ishadrive-files: doble clic sobre un documento lo abre para editar
     return OfficeEditor;
   } else if (fileStore.req.extension.toLowerCase() === ".csv") {
     // CSV files use Preview for table view, unless ?edit=true
