@@ -64,7 +64,7 @@ var types = map[string]string{
 	".ace":       "application/x-ace-compressed",
 	".acgi":      "text/html",
 	".afl":       "video/animaflex",
-	".ai":        "application/postscript",
+	".ai":        "application/pdf", // ishadrive: los .ai son PDF por dentro
 	".aif":       "audio/aiff",
 	".aifc":      "audio/aiff",
 	".aiff":      "audio/aiff",
@@ -281,7 +281,7 @@ var types = map[string]string{
 	".mme":       "application/base64",
 	".mod":       "audio/mod",
 	".moov":      "video/quicktime",
-	".mov":       "video/quicktime",
+	".mov":       "video/mp4", // ishadrive: Chrome no acepta video/quicktime
 	".movie":     "video/x-sgi-movie",
 	".mp2":       "audio/mpeg",
 	".mp3":       "audio/mpeg",

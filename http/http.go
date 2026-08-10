@@ -82,6 +82,38 @@ func NewHandler(
 	api.Handle("/settings", monkey(settingsGetHandler, "")).Methods("GET")
 	api.Handle("/settings", monkey(settingsPutHandler, "")).Methods("PUT")
 
+	// ishadrive: edicion de documentos con OnlyOffice.
+	// config lleva sesion normal; file y callback los llama el servidor de
+	// documentos, que no puede mandar la cabecera X-Auth, y validan su propio
+	// token firmado.
+	api.Handle("/office/config", monkey(officeConfigGetHandler, "")).Methods("GET")
+	api.Handle("/office/file", monkey(officeFileGetHandler, "")).Methods("GET")
+	api.Handle("/office/callback", monkey(officeCallbackPostHandler, "")).Methods("POST")
+	api.Handle("/office/save", monkey(officeSavePostHandler, "")).Methods("POST")
+
+	// ishadrive: papelera. El proyecto original borra sin vuelta atras.
+	api.Handle("/papelera", monkey(papeleraGetHandler, "")).Methods("GET")
+	api.Handle("/papelera", monkey(papeleraDeleteHandler, "")).Methods("DELETE")
+	api.Handle("/papelera/restaurar", monkey(papeleraRestaurarHandler, "")).Methods("POST")
+
+	// ishadrive: recientes y favoritos, como en Drive
+	api.Handle("/recientes", monkey(recientesGetHandler, "")).Methods("GET")
+	api.Handle("/favoritos", monkey(favoritosGetHandler, "")).Methods("GET")
+	api.Handle("/favoritos", monkey(favoritosPostHandler, "")).Methods("POST")
+	api.Handle("/favoritos", monkey(favoritosDeleteHandler, "")).Methods("DELETE")
+
+	// ishadrive: historial de versiones. La papelera cubre el borrado;
+	// esto cubre el sobrescribir, que pasa mas a menudo.
+	api.Handle("/versiones", monkey(versionesGetHandler, "")).Methods("GET")
+	api.Handle("/versiones/contenido", monkey(versionesDescargarHandler, "")).Methods("GET")
+	api.Handle("/versiones/restaurar", monkey(versionesRestaurarHandler, "")).Methods("POST")
+
+	// ishadrive: buscador con indice. El del proyecto original
+	// recorre el disco entero en cada consulta: 3.2 s con 158,000
+	// archivos, que hace imposible buscar mientras se escribe.
+	api.Handle("/buscar", monkey(buscarGetHandler, "")).Methods("GET")
+	api.Handle("/buscar/estado", monkey(estadoIndiceGetHandler, "")).Methods("GET")
+
 	api.PathPrefix("/raw").Handler(monkey(rawHandler, "/api/raw")).Methods("GET")
 	api.PathPrefix("/preview/{size}/{path:.*}").
 		Handler(monkey(previewHandler(imgSvc, fileCache, server.EnableThumbnails, server.ResizePreview), "/api/preview")).Methods("GET")

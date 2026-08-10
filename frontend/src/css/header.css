@@ -277,3 +277,78 @@ html[dir="rtl"] #search .boxes h3 {
   color: #fff !important;
   font-size: 3.5em;
 }
+
+
+/* ishadrive: el buscador como en Drive.
+
+   El original convierte la busqueda en una pantalla completa que tapa todo lo
+   demas. Drive no hace eso: deja un panel colgando de la barra, y detras se
+   sigue viendo donde estabas. Se nota sobre todo al filtrar, porque puedes
+   comparar lo que sale con lo que tenias delante. */
+
+#search.active {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 100%;
+  max-width: 34em;
+  height: 100%;
+  z-index: 9999;
+}
+
+#search.active #input {
+  height: 100%;
+  border-bottom: none;
+  box-shadow: none;
+  background: var(--surfaceSecondary);
+  border-radius: 1.5em;
+}
+
+#search.active > div {
+  border-radius: inherit !important;
+}
+
+#search.active #result {
+  position: absolute;
+  top: calc(100% + 0.4em);
+  left: 0;
+  right: 0;
+  height: auto;
+  max-height: 70vh;
+  padding: 0;
+  background: var(--surfacePrimary);
+  border-radius: 0.5em;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+  overflow-y: auto;
+}
+
+/* El original centra los resultados en una columna estrecha porque contaba
+   con toda la pantalla. Dentro del panel sobra. */
+#search #result > div {
+  max-width: none;
+  margin: 0;
+}
+
+#search li {
+  margin-bottom: 0;
+}
+
+/* En movil no hay sitio para colgar un panel de 34em: ahi si ocupa el ancho
+   completo, pero por debajo de la barra, no encima de todo. */
+@media (max-width: 736px) {
+  #search.active {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 4em;
+    padding: 0.5em;
+    background: var(--surfacePrimary);
+  }
+
+  #search.active #result {
+    max-height: calc(100vh - 5em);
+  }
+}

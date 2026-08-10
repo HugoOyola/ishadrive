@@ -4,6 +4,15 @@
 
     <div id="nav">
       <div class="wrapper">
+        <!-- ishadrive: volver a los archivos -->
+        <button
+          class="action ishadrive-volver"
+          @click="router.push({ path: '/files/' })"
+          :aria-label="t('sidebar.myFiles')"
+          :title="t('sidebar.myFiles')"
+        >
+          <i class="material-icons">arrow_back</i>
+        </button>
         <ul>
           <router-link to="/settings/profile"
             ><li :class="{ active: $route.path === '/settings/profile' }">
@@ -73,8 +82,11 @@ import { useLayoutStore } from "@/stores/layout";
 import HeaderBar from "@/components/header/HeaderBar.vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+// ishadrive: para la flecha de regreso de las pestanas
+import { useRouter } from "vue-router";
 
 const { t } = useI18n();
+const router = useRouter();
 
 const authStore = useAuthStore();
 const layoutStore = useLayoutStore();

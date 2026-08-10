@@ -38,6 +38,9 @@ var resourceGetHandler = withUser(func(w http.ResponseWriter, r *http.Request, d
 
 	encoding := r.Header.Get("X-Encoding")
 	if file.IsDir {
+		// ishadrive: la papelera no se muestra entre las carpetas del
+		// usuario. Tiene su propia pantalla, y verla aqui invita a borrarla.
+		ocultarPapelera(file)
 		file.Sorting = d.user.Sorting
 		file.ApplySort()
 		return renderJSON(w, r, file)
@@ -87,6 +90,10 @@ var resourceGetHandler = withUser(func(w http.ResponseWriter, r *http.Request, d
 
 func resourceDeleteHandler(fileCache FileCache) handleFunc {
 	return withUser(func(_ http.ResponseWriter, r *http.Request, d *data) (int, error) {
+		// ishadrive: se pone al dia el indice del buscador con lo que
+		// acaba de cambiar. Rehacerlo entero costaria 3.5 s.
+		defer refrescarEnIndice(d.user.Scope, d.user.Fs, r.URL.Path)
+
 		if r.URL.Path == "/" || !d.user.Perm.Delete {
 			return http.StatusForbidden, nil
 		}
@@ -118,8 +125,17 @@ func resourceDeleteHandler(fileCache FileCache) handleFunc {
 			return errToStatus(err), err
 		}
 
+		// ishadrive: en vez de eliminar, se aparta en la papelera y se
+		// puede recuperar durante 30 dias. Con ?permanente=true se borra de
+		// verdad, que es lo que hace la propia papelera al vaciarse.
+		permanente := r.URL.Query().Get("permanente") == "true" ||
+			strings.HasPrefix(r.URL.Path, carpetaPapelera)
+
 		err = d.RunHook(func() error {
-			return d.user.Fs.RemoveAll(r.URL.Path)
+			if permanente {
+				return d.user.Fs.RemoveAll(r.URL.Path)
+			}
+			return moverAPapelera(d.user.Fs, r.URL.Path)
 		}, "delete", r.URL.Path, "", d.user)
 
 		if err != nil {
@@ -132,6 +148,10 @@ func resourceDeleteHandler(fileCache FileCache) handleFunc {
 
 func resourcePostHandler(fileCache FileCache) handleFunc {
 	return withUser(func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
+		// ishadrive: se pone al dia el indice del buscador con lo que
+		// acaba de cambiar. Rehacerlo entero costaria 3.5 s.
+		defer refrescarEnIndice(d.user.Scope, d.user.Fs, r.URL.Path)
+
 		if !d.user.Perm.Create || !d.Check(r.URL.Path) {
 			return http.StatusForbidden, nil
 		}
@@ -188,6 +208,10 @@ func resourcePostHandler(fileCache FileCache) handleFunc {
 }
 
 var resourcePutHandler = withUser(func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
+	// ishadrive: se pone al dia el indice del buscador con lo que
+	// acaba de cambiar. Rehacerlo entero costaria 3.5 s.
+	defer refrescarEnIndice(d.user.Scope, d.user.Fs, r.URL.Path)
+
 	if !d.user.Perm.Modify || !d.Check(r.URL.Path) {
 		return http.StatusForbidden, nil
 	}
@@ -221,6 +245,11 @@ var resourcePutHandler = withUser(func(w http.ResponseWriter, r *http.Request, d
 
 func resourcePatchHandler(fileCache FileCache) handleFunc {
 	return withUser(func(_ http.ResponseWriter, r *http.Request, d *data) (int, error) {
+		// ishadrive: se pone al dia el indice del buscador con lo que
+		// acaba de cambiar. Rehacerlo entero costaria 3.5 s.
+		defer refrescarEnIndice(d.user.Scope, d.user.Fs, r.URL.Path,
+			r.URL.Query().Get("destination"))
+
 		src := r.URL.Path
 		dst := r.URL.Query().Get("destination")
 		action := r.URL.Query().Get("action")
@@ -344,6 +373,11 @@ func addVersionSuffix(source string, afs afero.Fs) string {
 }
 
 func writeFile(afs afero.Fs, dst string, in io.Reader, fileMode, dirMode fs.FileMode) (os.FileInfo, error) {
+	// ishadrive: si ya habia algo en el destino, se aparta una copia
+	// antes de pisarlo. Ver versiones.go. Se ignora el error a proposito:
+	// no poder archivar el historial no puede impedir que alguien guarde.
+	_ = guardarVersion(afs, dst)
+
 	dir, _ := path.Split(dst)
 	err := afs.MkdirAll(dir, dirMode)
 	if err != nil {
@@ -540,3 +574,31 @@ var diskUsage = withUser(func(w http.ResponseWriter, r *http.Request, d *data) (
 		Used:  usage.Used,
 	})
 })
+
+// ocultarPapelera quita del listado lo que es de uso interno: la carpeta
+// de la papelera y el archivo con los favoritos del usuario.
+func ocultarPapelera(file *files.FileInfo) {
+	if file.Path != "/" || len(file.Items) == 0 {
+		return
+	}
+	limpio := file.Items[:0]
+	for _, it := range file.Items {
+		if it.IsDir && (it.Name == ".papelera" || it.Name == ".versiones") {
+			continue
+		}
+		if !it.IsDir && it.Name == ".favoritos" {
+			continue
+		}
+		limpio = append(limpio, it)
+	}
+	file.Items = limpio
+	file.NumDirs = 0
+	file.NumFiles = 0
+	for _, it := range file.Items {
+		if it.IsDir {
+			file.NumDirs++
+		} else {
+			file.NumFiles++
+		}
+	}
+}

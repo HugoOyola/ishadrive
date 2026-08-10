@@ -124,7 +124,12 @@
           :options="videoOptions"
         >
         </VideoPlayer>
-        <object v-else-if="isPdf" class="pdf" :data="previewUrl"></object>
+        <object
+          v-else-if="isPdf"
+          class="pdf"
+          :data="previewUrl"
+          type="application/pdf"
+        ></object>
         <div v-else-if="fileStore.req?.type == 'blob'" class="info">
           <div class="title">
             <i class="material-icons">feedback</i>
@@ -306,7 +311,11 @@ const previewUrl = computed(() => {
   return api.getDownloadURL(fileStore.req, true);
 });
 
-const isPdf = computed(() => fileStore.req?.extension.toLowerCase() == ".pdf");
+// ishadrive: los .ai son PDF por dentro, se abren con el mismo visor
+const isPdf = computed(() => {
+  const ext = fileStore.req?.extension.toLowerCase();
+  return ext === ".pdf" || ext === ".ai";
+});
 const isEpub = computed(
   () => fileStore.req?.extension.toLowerCase() == ".epub"
 );
@@ -490,6 +499,15 @@ const toggleNavigation = throttle(function () {
 }, 500);
 
 const close = () => {
+  // ishadrive: si se llego desde Recientes o Destacados, se vuelve alli.
+  // Caer en la carpeta del archivo rompe el hilo de lo que estabas haciendo.
+  const desde = route.query.desde;
+  if (desde === "recientes") return router.push({ path: "/recientes" });
+  if (desde === "favoritos") return router.push({ path: "/destacados" });
+  // Volver a los resultados con la misma consulta: reconstruirla desde
+  // cero perderia los filtros que el usuario habia puesto.
+  if (desde === "buscar") return router.back();
+
   const uri = url.removeLastDir(route.path) + "/";
   router.push({ path: uri });
 };

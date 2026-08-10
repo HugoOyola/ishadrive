@@ -13,9 +13,9 @@
     "download": "Descargar",
     "file": "Archivo",
     "folder": "Carpeta",
-    "fullScreen": "Toggle full screen",
+    "fullScreen": "Pantalla completa",
     "hideDotfiles": "Ocultar archivos empezados por punto",
-    "info": "Info",
+    "info": "Información",
     "more": "Más",
     "move": "Mover",
     "moveFile": "Mover archivo",
@@ -24,7 +24,7 @@
     "ok": "OK",
     "permalink": "Link permanente",
     "previous": "Anterior",
-    "preview": "Preview",
+    "preview": "Vista previa",
     "publish": "Publicar",
     "rename": "Renombrar",
     "replace": "Reemplazar",
@@ -42,17 +42,20 @@
     "update": "Actualizar",
     "upload": "Subir",
     "openFile": "Abrir archivo",
-    "openDirect": "View raw",
-    "discardChanges": "Discard",
-    "stopSearch": "Stop searching",
+    "openDirect": "Ver el original",
+    "discardChanges": "Descartar",
+    "stopSearch": "Detener la búsqueda",
     "saveChanges": "Guardar cambios",
-    "editAsText": "Edit as Text",
-    "increaseFontSize": "Increase font size",
-    "decreaseFontSize": "Decrease font size",
-    "overrideAll": "Replace all files in destination folder",
-    "skipAll": "Skip all conflicting files",
-    "renameAll": "Rename all files (create a copy)",
-    "singleDecision": "Decide for each conflicting file"
+    "editAsText": "Editar como texto",
+    "increaseFontSize": "Aumentar el tamaño del texto",
+    "decreaseFontSize": "Reducir el tamaño del texto",
+    "overrideAll": "Reemplazar todos",
+    "skipAll": "No subir los que ya existen",
+    "renameAll": "Conservar los dos (crear una copia)",
+    "singleDecision": "Decidir archivo por archivo",
+    "destacados": "Destacados",
+    "resumeTransfer": "Reanudar la subida anterior",
+    "resumeTransferTooltip": "Omite los archivos que ya existen, salvo aquellos que en el servidor pesan menos: de esos se supone que la subida se cortó a medias."
   },
   "download": {
     "downloadFile": "Descargar fichero",
@@ -60,7 +63,7 @@
     "downloadSelected": "Descargar seleccionados"
   },
   "upload": {
-    "abortUpload": "Are you sure you wish to abort?"
+    "abortUpload": "¿Seguro que quieres cancelar la subida?"
   },
   "errors": {
     "forbidden": "No tienes los permisos necesarios para acceder.",
@@ -85,16 +88,16 @@
     "sortByName": "Ordenar por nombre",
     "sortBySize": "Ordenar por tamaño",
     "noPreview": "La vista previa no está disponible para este archivo.",
-    "csvTooLarge": "CSV file is too large for preview (>5MB). Please download to view.",
-    "csvLoadFailed": "Failed to load CSV file.",
-    "showingRows": "Showing {count} row(s)",
-    "columnSeparator": "Column Separator",
+    "csvTooLarge": "El archivo CSV es demasiado grande para la vista previa (más de 5 MB). Descárgalo para verlo.",
+    "csvLoadFailed": "No se pudo abrir el archivo CSV.",
+    "showingRows": "Mostrando {count} fila(s)",
+    "columnSeparator": "Separador de columnas",
     "csvSeparators": {
-      "comma": "Comma (,)",
-      "semicolon": "Semicolon (;)",
-      "both": "Both (,) and (;)"
+      "comma": "Coma (,)",
+      "semicolon": "Punto y coma (;)",
+      "both": "Ambos: coma (,) y punto y coma (;)"
     },
-    "fileEncoding": "File Encoding"
+    "fileEncoding": "Codificación del archivo"
   },
   "help": {
     "click": "seleccionar archivo o carpeta",
@@ -121,9 +124,9 @@
     "username": "Usuario",
     "usernameTaken": "Nombre usuario no disponible",
     "wrongCredentials": "Usuario y/o contraseña incorrectos",
-    "passwordTooShort": "Password must be at least {min} characters",
+    "passwordTooShort": "La contraseña debe tener al menos {min} caracteres",
     "logout_reasons": {
-      "inactivity": "You have been logged out due to inactivity."
+      "inactivity": "Se cerró tu sesión por inactividad."
     }
   },
   "permanent": "Permanente",
@@ -134,7 +137,7 @@
     "deleteMessageMultiple": "¿Estás seguro que quieres eliminar {count} archivo(s)?",
     "deleteMessageSingle": "¿Estás seguro que quieres eliminar este archivo/carpeta?",
     "deleteMessageShare": "¿Está seguro de que quiere eliminar este recurso compartido({path})?",
-    "deleteUser": "Are you sure you want to delete this user?",
+    "deleteUser": "¿Seguro que quieres eliminar este usuario?",
     "deleteTitle": "Borrar archivos",
     "displayName": "Nombre:",
     "download": "Descargar archivos",
@@ -164,20 +167,20 @@
     "uploadFiles": "Subiendo {files} archivos...",
     "uploadMessage": "Seleccione una opción para subir.",
     "optionalPassword": "Contraseña opcional",
-    "resolution": "Resolution",
-    "discardEditorChanges": "Are you sure you wish to discard the changes you've made?",
-    "replaceOrSkip": "Replace or skip files",
-    "resolveConflict": "Which files do you want to keep?",
-    "singleConflictResolve": "If you select both versions, a number will be added to the name of the copied file.",
-    "fastConflictResolve": "The destination folder there are {count} files with same name.",
-    "uploadingFiles": "Uploading files",
-    "filesInOrigin": "Files in origin",
-    "filesInDest": "Files in destination",
-    "override": "Overwrite",
-    "skip": "Skip",
-    "forbiddenError": "Forbidden Error",
-    "currentPassword": "Your password",
-    "currentPasswordMessage": "Enter your password to validate this action."
+    "resolution": "Resolución",
+    "discardEditorChanges": "¿Seguro que quieres descartar los cambios que hiciste?",
+    "replaceOrSkip": "Ya existe un archivo con ese nombre",
+    "resolveConflict": "¿Cuáles quieres conservar?",
+    "singleConflictResolve": "Si eliges las dos versiones, a la copia se le añadirá un número al nombre.",
+    "fastConflictResolve": "En la carpeta de destino ya hay {count} archivo(s) con el mismo nombre. Si los reemplazas se guardará una copia de cómo estaban, y podrás recuperarla desde el historial de versiones.",
+    "uploadingFiles": "Los que estás subiendo",
+    "filesInOrigin": "Los que estás subiendo",
+    "filesInDest": "Los que ya están aquí",
+    "override": "Reemplazar",
+    "skip": "No subirlo",
+    "forbiddenError": "No permitido",
+    "currentPassword": "Tu contraseña",
+    "currentPasswordMessage": "Escribe tu contraseña para confirmar esta acción."
   },
   "search": {
     "images": "Imágenes",
@@ -190,15 +193,15 @@
     "video": "Vídeo"
   },
   "settings": {
-    "aceEditorTheme": "Ace editor theme",
-    "admin": "Admin",
+    "aceEditorTheme": "Tema del editor de texto",
+    "admin": "Administrador",
     "administrator": "Administrador",
     "allowCommands": "Ejecutar comandos",
     "allowEdit": "Editar, renombrar y borrar archivos o carpetas",
     "allowNew": "Crear nuevos archivos y carpetas",
     "allowPublish": "Publicar nuevos posts y páginas",
     "allowSignup": "Permitir registro de usuarios",
-    "hideLoginButton": "Hide the login button from public pages",
+    "hideLoginButton": "Ocultar el botón de iniciar sesión en las páginas públicas",
     "avoidChanges": "(dejar en blanco para evitar cambios)",
     "branding": "Marca",
     "brandingDirectoryPath": "Ruta de la carpeta de personalizacion de marca",
@@ -208,18 +211,18 @@
     "commandRunnerHelp": "Aquí puede establecer los comandos que se ejecutan en los eventos nombrados. Debe escribir uno por línea. Las variables de entorno {0} y {1} estarán disponibles, siendo {0} relativa a {1}. Para más información sobre esta característica y las variables de entorno disponibles, por favor lea el {2}.",
     "commandsUpdated": "¡Comandos actualizados!",
     "createUserDir": "Crea automaticamente una carpeta de inicio cuando se agrega un usuario",
-    "minimumPasswordLength": "Minimum password length",
-    "tusUploads": "Chunked Uploads",
-    "tusUploadsHelp": "File Browser supports chunked file uploads, allowing for the creation of efficient, reliable, resumable and chunked file uploads even on unreliable networks.",
-    "tusUploadsChunkSize": "Indicates to maximum size of a request (direct uploads will be used for smaller uploads). You may input a plain integer denoting byte size input or a string like 10MB, 1GB etc.",
-    "tusUploadsRetryCount": "Number of retries to perform if a chunk fails to upload.",
+    "minimumPasswordLength": "Longitud mínima de la contraseña",
+    "tusUploads": "Subidas por partes",
+    "tusUploadsHelp": "File Browser puede subir los archivos por partes, lo que hace las subidas más fiables y permite reanudarlas aunque la red falle.",
+    "tusUploadsChunkSize": "Tamaño máximo de cada petición; lo que baje de ahí se sube de una sola vez. Puedes poner un número de bytes o algo como 10MB o 1GB.",
+    "tusUploadsRetryCount": "Cuántas veces reintentar si una parte falla al subir.",
     "userHomeBasePath": "Ruta base para los directorios personales de los usuarios",
     "userScopeGenerationPlaceholder": "El ámbito se generará automáticamente",
     "createUserHomeDirectory": "Crear el directorio principal del usuario",
     "customStylesheet": "Modificar hoja de estilos",
     "defaultUserDescription": "Estas son las configuraciones por defecto para nuevos usuarios.",
     "disableExternalLinks": "Deshabilitar enlaces externos (excepto documentación)",
-    "disableUsedDiskPercentage": "Disable used disk percentage graph",
+    "disableUsedDiskPercentage": "Ocultar la gráfica de espacio usado",
     "documentation": "documentación",
     "examples": "Ejemplos",
     "executeOnShell": "Ejecutar en la shell",
@@ -250,7 +253,7 @@
     "permissions": "Permisos",
     "permissionsHelp": "Puedes nombrar al usuario como administrador o elegir los permisos individualmente. Si seleccionas \"Administrador\", todas las otras opciones serán activadas automáticamente. La administración de usuarios es un privilegio de administrador.\n",
     "profileSettings": "Ajustes del perfil",
-    "redirectAfterCopyMove": "Redirect to destination after copy/move",
+    "redirectAfterCopyMove": "Ir a la carpeta de destino después de copiar o mover",
     "ruleExample1": "previene el acceso a una extensión de archivo (Como .git) en cada carpeta.\n",
     "ruleExample2": "bloquea el acceso al archivo llamado Caddyfile en la carpeta raíz.",
     "rules": "Reglas",
@@ -263,7 +266,7 @@
     "shareDeleted": "¡Recurso compartido eliminado!",
     "singleClick": "Utilice un solo clic para abrir archivos y directorios",
     "themes": {
-      "default": "System default",
+      "default": "El del sistema",
       "dark": "Oscuro",
       "light": "Claro",
       "title": "Tema"
@@ -278,7 +281,10 @@
     "userUpdated": "¡Usuario actualizado!",
     "username": "Usuario",
     "users": "Usuarios",
-    "currentPassword": "Your Current Password"
+    "currentPassword": "Tu contraseña actual",
+    "sunsetBody": "Este proyecto se está cerrando. Quedará archivado el 1 de septiembre de 2026 y a partir de esa fecha no habrá más versiones, ni correcciones de fallos, ni parches de seguridad. Lo ya publicado seguirá disponible. No expongas esta instancia directamente a internet sin una autenticación por delante.",
+    "sunsetLink": "Leer el estado del proyecto, los problemas de seguridad conocidos sin resolver y las recomendaciones para protegerlo",
+    "sunsetTitle": "File Browser se está archivando"
   },
   "sidebar": {
     "help": "Ayuda",
@@ -291,7 +297,8 @@
     "preview": "Vista previa",
     "settings": "Ajustes",
     "signup": "Registrate",
-    "siteSettings": "Ajustes del sitio"
+    "siteSettings": "Ajustes del sitio",
+    "diskUsed": "{used} de {total} usados"
   },
   "success": {
     "linkCopied": "¡Link copiado!"

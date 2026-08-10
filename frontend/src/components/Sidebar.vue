@@ -2,21 +2,11 @@
   <div v-show="active" @click="closeHovers" class="overlay"></div>
   <nav :class="{ active }">
     <template v-if="isLoggedIn">
-      <button @click="toAccountSettings" class="action">
-        <i class="material-icons">person</i>
-        <span>{{ user.username }}</span>
-      </button>
-      <button
-        class="action"
-        @click="toRoot"
-        :aria-label="$t('sidebar.myFiles')"
-        :title="$t('sidebar.myFiles')"
-      >
-        <i class="material-icons">folder</i>
-        <span>{{ $t("sidebar.myFiles") }}</span>
-      </button>
-
-      <div v-if="user.perm.create">
+      <!-- ishadrive: el acceso a los ajustes de usuario se movio
+           a la barra superior, junto al selector de vista -->
+      <!-- ishadrive: barra reorganizada al estilo de Drive.
+           Primero crear, luego navegar, y al final la sesion. -->
+      <div v-if="user.perm.create" class="isha-grupo">
         <button
           @click="showHover('newDir')"
           class="action"
@@ -38,17 +28,48 @@
         </button>
       </div>
 
-      <div v-if="user.perm.admin">
+      <div class="isha-grupo">
         <button
           class="action"
-          @click="toGlobalSettings"
-          :aria-label="$t('sidebar.settings')"
-          :title="$t('sidebar.settings')"
+          @click="toRoot"
+          :aria-label="$t('sidebar.myFiles')"
+          :title="$t('sidebar.myFiles')"
         >
-          <i class="material-icons">settings_applications</i>
-          <span>{{ $t("sidebar.settings") }}</span>
+          <i class="material-icons">folder</i>
+          <span>{{ $t("sidebar.myFiles") }}</span>
+        </button>
+
+        <button
+          class="action"
+          @click="aRecientes"
+          aria-label="Recientes"
+          title="Recientes"
+        >
+          <i class="material-icons">schedule</i>
+          <span>Recientes</span>
+        </button>
+
+        <button
+          class="action"
+          @click="aDestacados"
+          aria-label="Destacados"
+          title="Destacados"
+        >
+          <i class="material-icons">star_border</i>
+          <span>Destacados</span>
+        </button>
+
+        <button
+          class="action"
+          @click="aPapelera"
+          aria-label="Papelera"
+          title="Papelera"
+        >
+          <i class="material-icons">delete</i>
+          <span>Papelera</span>
         </button>
       </div>
+
       <button
         v-if="canLogout"
         @click="logout"
@@ -187,6 +208,18 @@ export default {
       } finally {
         return Object.assign(this.usage, usageStats);
       }
+    },
+    aRecientes() {
+      this.$router.push({ path: "/recientes" });
+      this.closeHovers();
+    },
+    aDestacados() {
+      this.$router.push({ path: "/destacados" });
+      this.closeHovers();
+    },
+    aPapelera() {
+      this.$router.push({ path: "/papelera" });
+      this.closeHovers();
     },
     toRoot() {
       this.$router.push({ path: "/files" });

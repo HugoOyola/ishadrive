@@ -29,6 +29,7 @@ import Upload from "./Upload.vue";
 import DiscardEditorChanges from "./DiscardEditorChanges.vue";
 import ResolveConflict from "./ResolveConflict.vue";
 import CurrentPassword from "./CurrentPassword.vue";
+import Versiones from "./Versiones.vue";
 
 const layoutStore = useLayoutStore();
 
@@ -52,6 +53,8 @@ const components = new Map<string, any>([
   ["discardEditorChanges", DiscardEditorChanges],
   ["resolve-conflict", ResolveConflict],
   ["current-password", CurrentPassword],
+  // ishadrive: historial de versiones
+  ["versiones", Versiones],
 ]);
 
 const modal = computed(() => {

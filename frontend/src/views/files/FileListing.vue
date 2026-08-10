@@ -38,6 +38,13 @@
             :label="t('buttons.moveFile')"
             show="move"
           />
+          <!-- ishadrive: destacar, como en Drive. Va debajo de Mover. -->
+          <action
+            v-if="fileStore.selectedCount === 1"
+            :icon="seleccionDestacada ? 'star' : 'star_border'"
+            :label="seleccionDestacada ? 'Quitar de destacados' : 'Destacar'"
+            @action="alternarFavorito"
+          />
           <action
             v-if="headerButtons.delete"
             id="delete-button"
@@ -52,6 +59,19 @@
           icon="code"
           :label="t('buttons.shell')"
           @action="layoutStore.toggleShell"
+        />
+        <!-- ishadrive: ajustes globales y de perfil, movidos desde
+             la barra lateral a la barra superior -->
+        <action
+          v-if="authStore.user?.perm.admin"
+          icon="settings"
+          :label="t('settings.globalSettings')"
+          @action="router.push({ path: '/settings/global' })"
+        />
+        <action
+          icon="person"
+          :label="t('settings.profileSettings')"
+          @action="router.push({ path: '/settings/profile' })"
         />
         <action
           :icon="viewIcon"
@@ -288,6 +308,23 @@
             :label="t('buttons.moveFile')"
             show="move"
           />
+          <!-- ishadrive: destacar, como en Drive -->
+          <action
+            v-if="fileStore.selectedCount === 1"
+            :icon="seleccionDestacada ? 'star' : 'star_border'"
+            :label="seleccionDestacada ? 'Quitar de destacados' : 'Destacar'"
+            @action="alternarFavorito"
+          />
+          <!-- ishadrive: historial de versiones. Las carpetas no tienen -->
+          <action
+            v-if="
+              fileStore.selectedCount === 1 &&
+              !fileStore.req?.items?.[fileStore.selected[0]]?.isDir
+            "
+            icon="history"
+            label="Historial de versiones"
+            show="versiones"
+          />
           <action
             v-if="headerButtons.delete"
             id="delete-button"
@@ -367,10 +404,10 @@ import {
   ref,
   watch,
 } from "vue";
-import { useRoute, onBeforeRouteUpdate } from "vue-router";
+import { useRoute, useRouter, onBeforeRouteUpdate } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
-import { removePrefix } from "@/api/utils";
+import { removePrefix, fetchJSON, fetchURL } from "@/api/utils";
 
 const showLimit = ref<number>(50);
 const columnWidth = ref<number>(280);
@@ -384,12 +421,81 @@ const $showError = inject<IToastError>("$showError")!;
 
 const clipboardStore = useClipboardStore();
 const authStore = useAuthStore();
+
+// ishadrive: rutas destacadas del usuario, para saber que icono poner.
+const favoritos = ref<Set<string>>(new Set());
+
+const rutaSeleccionada = computed(() => {
+  if (fileStore.selectedCount !== 1 || !fileStore.req?.items) return null;
+  const item = fileStore.req.items[fileStore.selected[0]];
+  return item ? item.path : null;
+});
+
+const seleccionDestacada = computed(() => {
+  const ruta = rutaSeleccionada.value;
+  return ruta ? favoritos.value.has(ruta) : false;
+});
+
+async function cargarFavoritos() {
+  try {
+    // /api/favoritos devuelve la misma estructura que una carpeta, para que
+    // la vista de Destacados pueda usar este mismo listado. Las rutas estan
+    // en items[].path, no en una lista suelta.
+    const res = await fetchJSON<any>("/api/favoritos", {});
+    const items = res?.items ?? [];
+    favoritos.value = new Set(items.map((i: any) => i.path));
+  } catch {
+    // sin favoritos no se rompe nada: solo no se marcan
+  }
+}
+
+async function alternarFavorito() {
+  const ruta = rutaSeleccionada.value;
+  if (!ruta) return;
+  try {
+    if (favoritos.value.has(ruta)) {
+      await fetchURL(`/api/favoritos?ruta=${encodeURIComponent(ruta)}`, {
+        method: "DELETE",
+      });
+      favoritos.value.delete(ruta);
+    } else {
+      await fetchURL("/api/favoritos", {
+        method: "POST",
+        body: JSON.stringify({ ruta }),
+      });
+      favoritos.value.add(ruta);
+    }
+    favoritos.value = new Set(favoritos.value);
+
+    // Si estamos viendo Destacados y acabamos de quitar uno, desaparece al
+    // momento. Se quita de la lista que ya tenemos en vez de volver a pedirla
+    // al servidor: recargar entera hace parpadear la pantalla, y no hace
+    // falta porque sabemos exactamente que elemento sobra.
+    if (route.path === "/destacados" && !favoritos.value.has(ruta)) {
+      const actual = fileStore.req;
+      if (actual?.items) {
+        const restantes = actual.items
+          .filter((i: any) => i.path !== ruta)
+          .map((i: any, idx: number) => ({ ...i, index: idx }));
+        fileStore.updateRequest({
+          ...actual,
+          items: restantes,
+          numFiles: restantes.length,
+        } as any);
+      }
+    }
+  } catch (e) {
+    console.error("no se pudo cambiar el destacado", e);
+  }
+}
 const fileStore = useFileStore();
 const layoutStore = useLayoutStore();
 
 const { req } = storeToRefs(fileStore);
 
 const route = useRoute();
+// ishadrive: para el boton de ajustes de usuario de la barra superior
+const router = useRouter();
 onBeforeRouteUpdate(() => {
   hideContextMenu();
 });
@@ -512,6 +618,7 @@ watch(req, () => {
 });
 
 onMounted(() => {
+  cargarFavoritos();
   // Check the columns size for the first time.
   columnsResize();
 

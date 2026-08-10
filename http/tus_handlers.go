@@ -58,6 +58,10 @@ func keepUploadActive(cache UploadCache, filePath string) func() {
 
 func tusPostHandler(cache UploadCache) handleFunc {
 	return withUser(func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
+		// ishadrive: se pone al dia el indice del buscador con lo que
+		// acaba de cambiar. Rehacerlo entero costaria 3.5 s.
+		defer refrescarEnIndice(d.user.Scope, d.user.Fs, r.URL.Path)
+
 		if !d.user.Perm.Create || !d.Check(r.URL.Path) {
 			return http.StatusForbidden, nil
 		}
@@ -99,6 +103,11 @@ func tusPostHandler(cache UploadCache) handleFunc {
 			if !d.user.Perm.Modify {
 				return http.StatusForbidden, nil
 			}
+
+			// ishadrive: se aparta una copia antes de truncar. Las subidas
+			// por partes no pasan por writeFile, y son justo las de los archivos
+			// grandes: sin esto se quedarian sin historial.
+			_ = guardarVersion(d.user.Fs, r.URL.Path)
 
 			fileFlags |= os.O_TRUNC
 		}

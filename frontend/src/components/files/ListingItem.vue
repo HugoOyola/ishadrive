@@ -24,7 +24,7 @@
   >
     <div>
       <img
-        v-if="!readOnly && type === 'image' && isThumbsEnabled"
+        v-if="!readOnly && tieneMiniatura && isThumbsEnabled"
         v-lazy="thumbnailUrl"
         :alt="name"
       />
@@ -105,6 +105,12 @@ const canDrop = computed(() => {
 
   return true;
 });
+
+// ishadrive: los .ai y los PDF tambien tienen miniatura real, no icono.
+// El servidor la dibuja con poppler (ver http/preview_pdf.go).
+const tieneMiniatura = computed(
+  () => props.type === "image" || props.type === "pdf"
+);
 
 const thumbnailUrl = computed(() => {
   const file = {

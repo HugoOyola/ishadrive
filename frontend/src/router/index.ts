@@ -3,6 +3,9 @@ import { createRouter, createWebHistory } from "vue-router";
 import Login from "@/views/Login.vue";
 import Layout from "@/views/Layout.vue";
 import Files from "@/views/Files.vue";
+// ishadrive: papelera
+import Papelera from "@/views/Papelera.vue";
+import ListaArchivos from "@/views/ListaArchivos.vue";
 import Share from "@/views/Share.vue";
 import Users from "@/views/settings/Users.vue";
 import User from "@/views/settings/User.vue";
@@ -18,6 +21,12 @@ import { recaptcha, loginPage } from "@/utils/constants";
 import { login, validateLogin } from "@/utils/auth";
 
 const titles = {
+  // ishadrive: sin una entrada aqui, beforeResolve lanza una excepcion
+  // al traducir un titulo indefinido y la navegacion se aborta en silencio.
+  Papelera: "buttons.delete",
+  Recientes: "files.lastModified",
+  Destacados: "buttons.destacados",
+  Buscar: "search.search",
   Login: "sidebar.login",
   Share: "buttons.share",
   Files: "files.files",
@@ -60,6 +69,59 @@ const routes = [
         path: ":path*",
         name: "Files",
         component: Files,
+      },
+    ],
+  },
+  {
+    path: "/papelera",
+    component: Layout,
+    meta: {
+      requiresAuth: true,
+    },
+    children: [
+      {
+        path: "",
+        name: "Papelera",
+        component: Papelera,
+      },
+    ],
+  },
+  {
+    path: "/recientes",
+    component: Layout,
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: "",
+        name: "Recientes",
+        component: ListaArchivos,
+        props: { modo: "recientes" },
+      },
+    ],
+  },
+  {
+    path: "/destacados",
+    component: Layout,
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: "",
+        name: "Destacados",
+        component: ListaArchivos,
+        props: { modo: "favoritos" },
+      },
+    ],
+  },
+  {
+    path: "/buscar",
+    component: Layout,
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: "",
+        name: "Buscar",
+        component: ListaArchivos,
+        props: { modo: "buscar" },
       },
     ],
   },

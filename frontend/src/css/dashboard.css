@@ -52,6 +52,13 @@ p code {
   line-height: 1.5;
 }
 
+/* ishadrive: la flecha de regreso, a la izquierda de las pestanas */
+.dashboard #nav .ishadrive-volver {
+  align-self: center;
+  margin-right: 0.4em;
+  flex-shrink: 0;
+}
+
 .dashboard #nav {
   display: flex;
   padding-bottom: 1em;

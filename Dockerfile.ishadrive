@@ -1,0 +1,69 @@
+# ishadrive
+# FileBrowser v2.63.23 con vista previa de archivos .ai (Adobe Illustrator).
+# Basado en el Dockerfile oficial del proyecto; la etapa final es identica,
+# solo cambia que el binario se compila aqui en vez de traerse ya hecho.
+
+## Etapa 1: frontend (Vue + Vite, con pnpm)
+FROM node:24-alpine AS frontend
+WORKDIR /src/frontend
+RUN corepack enable
+COPY frontend/package.json frontend/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY frontend/ ./
+RUN pnpm run build
+
+## Etapa 2: backend (Go), con el frontend ya incrustado
+FROM golang:1.25-alpine AS backend
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+COPY --from=frontend /src/frontend/dist ./frontend/dist
+RUN CGO_ENABLED=0 go build \
+      -ldflags="-s -w -X github.com/filebrowser/filebrowser/v2/version.Version=v2.63.23-ishadrive" \
+      -o /filebrowser .
+
+## Etapa 3: dependencias del sistema (igual que el oficial)
+FROM alpine:3.23 AS fetcher
+RUN apk update && \
+    apk --no-cache add ca-certificates mailcap tini-static && \
+    wget -O /JSON.sh https://raw.githubusercontent.com/dominictarr/JSON.sh/0d5e5c77365f63809bf6e77ef44a1f34b0e05840/JSON.sh
+
+## Etapa 4: imagen final
+# Alpine en vez de BusyBox porque hace falta un gestor de paquetes para
+# poppler, que es quien dibuja la primera pagina de los PDF y los .ai para
+# las miniaturas. Son unos 20 MB mas, a cambio de que las 5,707 piezas de
+# Illustrator de la empresa se puedan ojear como una galeria.
+FROM alpine:3.23
+
+RUN apk add --no-cache poppler-utils
+
+ENV UID=1000
+ENV GID=1000
+
+RUN addgroup -g $GID user && \
+    adduser -D -u $UID -G user user
+
+COPY --chown=user:user --from=backend /filebrowser /bin/filebrowser
+COPY --chown=user:user docker/common/ /
+COPY --chown=user:user docker/alpine/ /
+COPY --chown=user:user --from=fetcher /sbin/tini-static /bin/tini
+COPY --from=fetcher /JSON.sh /JSON.sh
+COPY --from=fetcher /etc/ca-certificates.conf /etc/ca-certificates.conf
+COPY --from=fetcher /etc/ca-certificates /etc/ca-certificates
+COPY --from=fetcher /etc/mime.types /etc/mime.types
+COPY --from=fetcher /etc/ssl /etc/ssl
+
+RUN mkdir -p /config /database /srv && \
+    chown -R user:user /config /database /srv && \
+    chmod +x /healthcheck.sh
+
+HEALTHCHECK --start-period=2s --interval=5s --timeout=3s CMD /healthcheck.sh
+
+USER user
+
+VOLUME /srv /config /database
+
+EXPOSE 80
+
+ENTRYPOINT [ "tini", "--", "/init.sh" ]
