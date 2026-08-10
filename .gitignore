@@ -37,3 +37,7 @@ build/
 
 default.nix
 Dockerfile.dev
+
+# La cache local de pnpm. Son 22,258 archivos que no son codigo de nadie
+# y que ya se colaron una vez en un commit.
+frontend/.pnpm-store/
