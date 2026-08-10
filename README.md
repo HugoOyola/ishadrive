@@ -10,12 +10,22 @@ in the same position.
 
 Apache License 2.0, same as upstream.
 
-> **Read this before deploying.** Upstream published a list of
-> [known security advisories](https://github.com/filebrowser/filebrowser/security/advisories)
-> that will never be fixed. This fork does **not** fix them. Do not expose it
-> directly to the internet — put an authenticating proxy in front (we use
-> Cloudflare Access), keep the command runner disabled, and run it unprivileged
-> in a container. That is upstream's own parting advice and it still applies.
+> **Read this before deploying.** Upstream is archived, so its
+> [security advisories](https://github.com/filebrowser/filebrowser/security/advisories)
+> are the end of the story. Of the forty published, thirty-six were fixed
+> upstream in the closing run of releases, and they are all here — this fork is
+> based on the last one, `v2.63.23`. Four stay open forever.
+>
+> This fork fixes the only one of those four that reaches a default install:
+> sessions outliving a password change
+> ([GHSA-v7vv-5wj2-gfcj](https://github.com/filebrowser/filebrowser/security/advisories/GHSA-v7vv-5wj2-gfcj)).
+> The other three need a feature that ships disabled — proxy authentication,
+> the command runner, hooks. Leave them off. Nobody is coming to fix them, and
+> with hooks on, a file named `; id #` is remote code execution.
+>
+> Beyond that, the parting advice still stands: do not expose this directly to
+> the internet. Put an authenticating proxy in front (we use Cloudflare Access)
+> and run it unprivileged in a container.
 
 ---
 
@@ -108,6 +118,17 @@ selection, the context menu, and anything added later.
 ---
 
 ## Fixes worth calling out
+
+**Changing a password did not end the session.** The token is a signed JWT
+that was good until it expired, and nothing else was consulted. Reset a
+compromised account's password and the browser already inside kept working
+until the clock ran out. Upstream noticed the change and asked the client to
+renew, but never refused the request — and it noticed by reading a value held
+only in memory, so restarting the server handed the old token its validity
+back. The token now carries a fingerprint of the password it was issued
+against, checked on every request. No session store, no bookkeeping, and it
+survives restarts because the truth lives in the database.
+([GHSA-v7vv-5wj2-gfcj](https://github.com/filebrowser/filebrowser/security/advisories/GHSA-v7vv-5wj2-gfcj))
 
 **A rejected session locked users out.** When the server refused a stored token,
 the startup path rethrew the error, nothing caught it, and the app never

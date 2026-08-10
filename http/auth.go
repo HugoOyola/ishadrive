@@ -1,6 +1,8 @@
 package fbhttp
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"log"
@@ -37,6 +39,20 @@ type userInfo struct {
 	DateFormat            bool              `json:"dateFormat"`
 	Username              string            `json:"username"`
 	AceEditorTheme        string            `json:"aceEditorTheme"`
+	// ishadrive-files: huella de la contrasena con la que se emitio este
+	// pase. Si cambia, el pase deja de valer.
+	Huella string `json:"huella"`
+}
+
+// huellaDePase resume la contrasena guardada -que ya es un hash- para poder
+// notar despues si cambio.
+//
+// Se recorta a ocho bytes a proposito. No es un secreto ni protege nada: solo
+// tiene que cambiar cuando cambie la contrasena, y cuanto menos viaje al
+// navegador, mejor.
+func huellaDePase(guardada string) string {
+	suma := sha256.Sum256([]byte(guardada))
+	return hex.EncodeToString(suma[:8])
 }
 
 type authToken struct {
@@ -136,6 +152,14 @@ func withUser(fn handleFunc) handleFunc {
 		d.user, err = d.store.Users.Get(d.server.Root, d.server.FollowExternalSymlinks, tk.User.ID)
 		if err != nil {
 			return http.StatusInternalServerError, err
+		}
+
+		// ishadrive-files: si la contrasena cambio despues de emitirse el
+		// pase, el pase murio. Sin esto, cambiarle la contrasena a alguien no
+		// cerraba sus sesiones y el navegador que ya estaba dentro seguia
+		// entrando hasta que el pase caducaba solo.
+		if tk.User.Huella != huellaDePase(d.user.Password) {
+			return http.StatusUnauthorized, nil
 		}
 
 		canonicalizeRequestPath(r)
@@ -264,6 +288,7 @@ func printToken(w http.ResponseWriter, _ *http.Request, d *data, user *users.Use
 			DateFormat:            user.DateFormat,
 			Username:              user.Username,
 			AceEditorTheme:        user.AceEditorTheme,
+			Huella:                huellaDePase(user.Password),
 		},
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(time.Now()),

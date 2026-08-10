@@ -64,7 +64,12 @@ func TestTusHandlersRejectSymlinkScopeEscape(t *testing.T) {
 
 	// Forge a valid auth token for user ID 1.
 	claims := &authToken{
-		User: userInfo{ID: 1, Username: "u", Perm: users.Permissions{Create: true, Modify: true}},
+		User: userInfo{
+			ID: 1, Username: "u", Perm: users.Permissions{Create: true, Modify: true},
+			// ishadrive-files: los usuarios de prueba se guardan con esta
+			// contrasena; sin la huella el pase se rechaza, que es el punto.
+			Huella: huellaDePase("pw"),
+		},
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(time.Now().Add(-time.Minute)),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),

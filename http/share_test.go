@@ -150,7 +150,12 @@ func signShareTestToken(t *testing.T, id uint, username string, perm users.Permi
 	t.Helper()
 
 	claims := &authToken{
-		User: userInfo{ID: id, Username: username, Perm: perm},
+		User: userInfo{
+			ID: id, Username: username, Perm: perm,
+			// ishadrive-files: los usuarios de prueba se guardan con esta
+			// contrasena; sin la huella el pase se rechaza, que es el punto.
+			Huella: huellaDePase("pw"),
+		},
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(time.Now().Add(-time.Minute)),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),
@@ -161,4 +166,61 @@ func signShareTestToken(t *testing.T, id uint, username string, perm users.Permi
 		t.Fatalf("failed to sign token: %v", err)
 	}
 	return signed
+}
+
+// Regresion de GHSA-v7vv-5wj2-gfcj: cambiar la contrasena de alguien no
+// cerraba sus sesiones. El pase es un JWT firmado que valia hasta caducar, asi
+// que el navegador que ya estaba dentro seguia entrando aunque le hubieramos
+// quitado la contrasena. Ahora el pase lleva una huella de la contrasena con
+// la que se emitio y se rechaza en cuanto deja de cuadrar.
+func TestCambiarLaContrasenaCierraLasSesiones(t *testing.T) {
+	root := t.TempDir()
+
+	db, err := storm.Open(filepath.Join(t.TempDir(), "db"))
+	if err != nil {
+		t.Fatalf("failed to open db: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+
+	st, err := bolt.NewStorage(db)
+	if err != nil {
+		t.Fatalf("failed to get storage: %v", err)
+	}
+
+	perm := users.Permissions{Share: true, Download: true}
+	u := &users.User{Username: "u", Password: "pw", Scope: "/", Perm: perm}
+	if err := st.Users.Save(u); err != nil {
+		t.Fatalf("failed to save user: %v", err)
+	}
+
+	key := []byte("test-signing-key")
+	if err := st.Settings.Save(&settings.Settings{Key: key}); err != nil {
+		t.Fatalf("failed to save settings: %v", err)
+	}
+
+	pase := signShareTestToken(t, u.ID, u.Username, perm, key)
+
+	pedir := func() int {
+		req, reqErr := http.NewRequest(http.MethodGet, "/", http.NoBody)
+		if reqErr != nil {
+			t.Fatalf("failed to construct request: %v", reqErr)
+		}
+		req.Header.Set("X-Auth", pase)
+		rec := httptest.NewRecorder()
+		handle(shareGetsHandler, "", st, &settings.Server{Root: root}).ServeHTTP(rec, req)
+		return rec.Code
+	}
+
+	if code := pedir(); code != http.StatusOK {
+		t.Fatalf("el pase recien emitido deberia valer, dio %d", code)
+	}
+
+	u.Password = "otra"
+	if err := st.Users.Update(u, "Password"); err != nil {
+		t.Fatalf("failed to change password: %v", err)
+	}
+
+	if code := pedir(); code != http.StatusUnauthorized {
+		t.Fatalf("VULNERABLE: el pase anterior al cambio de contrasena sigue entrando, dio %d", code)
+	}
 }

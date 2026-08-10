@@ -98,7 +98,12 @@ func TestExpiredTokenNeedsProxyAssertion(t *testing.T) {
 	}
 
 	expired := &authToken{
-		User: userInfo{ID: 1, Username: "u", Perm: perm},
+		User: userInfo{
+			ID: 1, Username: "u", Perm: perm,
+			// ishadrive-files: los usuarios de prueba se guardan con esta
+			// contrasena; sin la huella el pase se rechaza, que es el punto.
+			Huella: huellaDePase("pw"),
+		},
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(time.Now().Add(-2 * time.Hour)),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(-time.Hour)),
